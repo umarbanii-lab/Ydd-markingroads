@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YDD Marking Roads – Manajemen Proyek</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚧%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#EEEDE8;--sf:#FFFFFF;--ink:#1D2024;--mut:#666B72;--ln:#D8D6CE;--ac:#F2B705;--side:#1D2024;--sideink:#E9E8E2;--ok:#2E7D4F;--warn:#B3261E;--blue:#2A5D9F;--fs:"Barlow",system-ui,sans-serif;--fd:"Barlow Condensed","Arial Narrow",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171A;--sf:#202328;--ink:#ECEBE6;--mut:#9A9FA6;--ln:#33373D;--side:#0E0F11;--ok:#5CC08A;--warn:#FF8A80;--blue:#7FB0EE;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171A;--sf:#202328;--ink:#ECEBE6;--mut:#9A9FA6;--ln:#33373D;--side:#0E0F11;--ok:#5CC08A;--warn:#FF8A80;--blue:#7FB0EE;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--fs);min-height:100vh;display:grid;grid-template-columns:220px 1fr}
+aside{background:var(--side);color:var(--sideink);padding:24px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:28px}
+.brand b{font:700 44px/0.9 var(--fd);letter-spacing:.02em;display:block}
+.brand span{font-size:13px;opacity:.7}
+.brand i{display:block;height:4px;margin-top:12px;background:repeating-linear-gradient(90deg,var(--ac) 0 16px,transparent 16px 26px)}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:4px;font-weight:500;color:var(--sideink)}
+nav button:hover{background:rgba(255,255,255,.08)}
+nav button[aria-current=page]{background:var(--ac);color:#1D2024;font-weight:600}
+main{padding:32px clamp(16px,4vw,48px);min-width:0}
+h1{font:700 40px/1 var(--fd);margin:0 0 4px;letter-spacing:.01em}
+.sub{color:var(--mut);margin:0 0 24px}
+h2{font:600 22px/1.1 var(--fd);margin:0 0 12px;letter-spacing:.02em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:32px;border-block:1px solid var(--ln)}
+.stat{padding:18px 18px 18px 0;margin-left:18px;border-left:3px dashed var(--ac);padding-left:16px}
+.stats .stat:first-child{margin-left:0;border-left:0;padding-left:0}
+.stat b{font:700 40px/1 var(--fd);display:block}
+.stat span{color:var(--mut);font-size:14px}
+.cols{display:grid;grid-template-columns:3fr 2fr;gap:32px}
+.row{padding:12px 0;border-bottom:1px solid var(--ln)}
+.row .top{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}
+.row small,td small{color:var(--mut);display:block}
+.bar{height:12px;background:#2B2F35;border-radius:2px;position:relative;min-width:90px}
+.bar i{position:absolute;left:3px;top:4px;height:4px;max-width:calc(100% - 6px);background:repeating-linear-gradient(90deg,var(--ac) 0 10px,transparent 10px 15px)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:4px;padding:9px 11px;width:100%}
+.tools input{flex:1;min-width:160px;width:auto}.tools select{width:auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{font:600 15px var(--fs);background:var(--ac);color:#1D2024;border:0;border-radius:4px;padding:10px 16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+.btn.danger{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:4px}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th{font-weight:600;text-align:left;padding:11px 14px;border-bottom:2px solid var(--ink);font-size:14px;color:var(--mut)}
+td{padding:12px 14px;border-bottom:1px solid var(--ln);vertical-align:top}
+tr[data-act=edit]{cursor:pointer}tr[data-act=edit]:hover td{background:rgba(242,183,5,.12)}
+.empty{text-align:center;color:var(--mut);padding:32px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px;border:1px solid currentColor;margin-bottom:6px}
+.t-Rencana{color:var(--blue)}.t-Berjalan{color:var(--ink);background:var(--ac);border-color:var(--ac);color:#1D2024}.t-Selesai{color:var(--ok)}.low{color:var(--warn);font-weight:600}
+dialog{border:0;border-radius:6px;padding:0;width:min(560px,94vw);background:var(--sf);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+form{padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form h2,.full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+.acts{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.acts .sp{margin-right:auto}
+.lf{grid-template-columns:1fr;max-width:360px;padding:0}
+.info{font-size:14px;color:var(--mut);margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.info .btn{padding:5px 10px;font-size:13px}
+@media(max-width:800px){
+body{grid-template-columns:1fr}
+aside{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.brand b{font-size:32px}.brand i{margin-top:6px}
+nav{flex-direction:row;flex-wrap:wrap}
+.stats{grid-template-columns:1fr 1fr}.stats .stat:nth-child(3){margin-left:0;border-left:0;padding-left:0}
+.cols{grid-template-columns:1fr}
+form{grid-template-columns:1fr}
+h1{font-size:34px}
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><b>YDD</b><span>Marking Roads</span><i></i></div>
+  <nav id="nav"></nav>
+</aside>
+<main id="app"></main>
+<dialog id="dlg"><form id="form" method="dialog"></form></dialog>
+<script>
+const KEY='ydd-marking-roads-v1';
+const ST=['Rencana','Berjalan','Selesai'];
+const JN=['Thermoplastic','Cat marka','Paku jalan','Rambu dan perlengkapan'];
+const SB_URL='https://ixweyvqfpjfuknzjnfco.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml4d2V5dnFmcGpmdWtuempuZmNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTU4MjMsImV4cCI6MjExMTkzMTgyM30.vvQEZ813a6vC8tkxRvaJ2y8xarAJ08LHRLLUe7d_jhg';
+const KS=['clients','projects','materials','reports','rab','coef'];
+const EMPTY=()=>({clients:[],projects:[],materials:[],reports:[],rab:[],coef:[]});
+let D=EMPTY(),sb=null,USER=null,ROLE='',NOTE='';
+const save=()=>{};
+const canWrite=k=>ROLE==='admin'||ROLE==='manajer'||(ROLE==='lapangan'&&k==='reports');
+const canSee=v=>ROLE!=='lapangan'||['reports','projects','materials'].includes(v);
+const fill=r=>{const o={};for(const k in r)o[k]=r[k]===null?'':r[k];return o};
+async function loadT(k){
+ const {data,error}=await sb.from(k).select('*');
+ if(error){NOTE='Gagal memuat '+k+': '+error.message;D[k]=[];return}
+ D[k]=(data||[]).map(fill);
+}
+async function enter(u){
+ USER=u;
+ const {data}=await sb.from('profiles').select('nama,peran').eq('id',u.id).maybeSingle();
+ ROLE=data?data.peran:'';
+ if(!ROLE){NOTE='Akun belum terdaftar. Hubungi admin.';render();return}
+ st={v:ROLE==='lapangan'?'reports':'dashboard',q:'',f:''};
+ await Promise.all(KS.map(loadT));render();
+ KS.forEach(k=>sb.channel('rt-'+k).on('postgres_changes',{event:'*',schema:'public',table:k},()=>loadT(k).then(render)).subscribe());
+}
+async function boot(){
+ if(!window.supabase||SB_URL.indexOf('ISI_')===0){NOTE='Isi SB_URL dan SB_KEY di index.html terlebih dahulu.';render();return}
+ sb=window.supabase.createClient(SB_URL,SB_KEY);
+ const {data}=await sb.auth.getSession();
+ if(data.session)await enter(data.session.user);else render();
+ sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){USER=null;ROLE='';D=EMPTY();render()}});
+}
+async function put(k,r){
+ const o=Object.assign({},r);
+ ['mulai','selesai'].forEach(f=>{if(o[f]==='')o[f]=null});
+ const {error}=await sb.from(k).upsert(o);
+ if(error){NOTE='Gagal menyimpan: '+error.message;await loadT(k)}else NOTE='';
+ render();
+}
+async function rm(k,id){
+ D[k]=D[k].filter(r=>r.id!==id);
+ const {error}=await sb.from(k).delete().eq('id',id);
+ if(error){NOTE='Gagal menghapus: '+error.message;await loadT(k)}
+ render();
+}
+function loginView(){
+ return `<h1>Masuk</h1><p class="sub">Gunakan akun yang diberikan admin YDD.</p><form id="lf" class="lf"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Kata sandi<input name="pw" type="password" required autocomplete="current-password"></label><button class="btn" type="submit">Masuk</button></form>`;
+}
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='lf')return;
+ e.preventDefault();
+ if(!sb){return}
+ const f=new FormData(e.target);
+ const {data,error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('pw')});
+ if(error){NOTE='Email atau kata sandi salah.';render();return}
+ NOTE='';await enter(data.user);
+});
+function banner(){
+ return `<div class="info">${NOTE?esc(NOTE):'Masuk sebagai '+esc(USER.email)+' ('+esc(ROLE)+')'} <button class="btn ghost" data-act="out">Keluar</button></div>`;
+}
+function rabSum(){
+ const by={};D.rab.forEach(r=>{by[r.proyek]=(by[r.proyek]||0)+r.volume*r.harga});
+ const ks=Object.keys(by);if(!ks.length)return '';
+ return '<h2>Rekap per proyek</h2>'+ks.map(n=>{const p=D.projects.find(x=>x.nama===n),sub=by[n],ppn=Math.round(sub*0.11),tot=sub+ppn;
+  return `<div class="row"><div class="top"><b>${esc(n)}</b><b>Rp ${fm(tot)}</b></div><small style="color:var(--mut)">Subtotal Rp ${fm(sub)} · PPN 11% Rp ${fm(ppn)}${p?` · Nilai kontrak Rp ${fm(p.nilai)} · Selisih Rp ${fm(p.nilai-tot)}`:''}</small></div>`}).join('')+'<div style="height:24px"></div>';
+}
+function calcView(){
+ const act=D.projects.filter(p=>p.status!=='Selesai'),tot={};
+ const per=act.map(p=>{
+  const sisa=Math.round(p.volume*(100-p.progres)/100);
+  const L=D.coef.filter(c=>c.jenis===p.jenis).map(c=>{const m=D.materials.find(x=>x.nama===c.material)||{stok:0,harga:0,satuan:''};const need=sisa*c.koef;tot[c.material]=(tot[c.material]||0)+need;return{c,m,need}});
+  return `<div class="row"><div class="top"><span><b>${esc(p.nama)}</b><small>${esc(p.jenis)} · sisa ${fm(sisa)} dari ${fm(p.volume)} m²</small></span></div>`+(L.length?`<div class="tw"><table><thead><tr><th>Material</th><th>Kebutuhan</th><th>Perkiraan biaya</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.c.material)}</td><td>${fm(Math.round(x.need*10)/10)} ${esc(x.m.satuan)}</td><td>Rp ${fm(Math.round(x.need*x.m.harga))}</td></tr>`).join('')}</tbody></table></div>`:'<small style="color:var(--mut)">Belum ada koefisien untuk jenis pekerjaan ini. Tambahkan di bagian bawah.</small>')+'</div>'}).join('');
+ const tr=Object.keys(tot).map(n=>{const m=D.materials.find(x=>x.nama===n)||{stok:0,satuan:''};const d=m.stok-tot[n];return `<tr><td><b>${esc(n)}</b></td><td>${fm(Math.round(tot[n]*10)/10)} ${esc(m.satuan)}</td><td>${fm(m.stok)} ${esc(m.satuan)}</td><td class="${d<0?'low':''}">${d<0?'Kurang '+fm(Math.round(-d*10)/10):'Cukup'}</td></tr>`}).join('');
+ return `<h1>Kebutuhan material</h1><p class="sub">Dihitung dari sisa volume proyek yang belum selesai dikali koefisien pemakaian.</p><h2>Total semua proyek dibanding stok</h2>`+(tr?`<div class="tw"><table><thead><tr><th>Material</th><th>Kebutuhan</th><th>Stok</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table></div>`:'<p class="empty">Belum ada kebutuhan. Tambahkan proyek dan koefisien.</p>')+`<h2 style="margin-top:32px">Per proyek</h2>${per||'<p class="empty">Tidak ada proyek aktif.</p>'}<h2 style="margin-top:32px">Koefisien pemakaian per m²</h2>`+table('coef',true);
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fm=n=>new Intl.NumberFormat('id-ID').format(+n||0);
+const fd=d=>d?new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const bar=p=>`<div class="bar" title="${p}%"><i style="width:${p}%"></i></div>`;
+const tag=s=>`<span class="tag t-${s}">${s}</span>`;
+const clientNames=()=>D.clients.length?D.clients.map(c=>c.nama):['-'];
+
+const S={
+projects:{one:'proyek',f:[['nama','Nama proyek','text'],['klien','Klien','select',clientNames],['lokasi','Lokasi','text'],['jenis','Jenis pekerjaan','select',JN],['volume','Volume (m²)','number'],['nilai','Nilai kontrak (Rp)','number'],['mulai','Tanggal mulai','date'],['selesai','Target selesai','date'],['status','Status','select',ST],['progres','Progres (%)','number']],
+ c:[['Proyek',r=>`<b>${esc(r.nama)}</b><small>${esc(r.lokasi)} · ${esc(r.jenis)}</small>`],['Klien',r=>esc(r.klien)],['Volume',r=>fm(r.volume)+' m²'],['Nilai',r=>'Rp '+fm(r.nilai)],['Target',r=>fd(r.selesai)],['Status dan progres',r=>tag(r.status)+bar(r.progres)]]},
+clients:{one:'klien',f:[['nama','Nama klien','text'],['kontak','Kontak person','text'],['telp','Telepon','text'],['alamat','Alamat','text']],
+ c:[['Klien',r=>`<b>${esc(r.nama)}</b>`],['Kontak',r=>esc(r.kontak)],['Telepon',r=>esc(r.telp)],['Alamat',r=>esc(r.alamat)],['Proyek',r=>D.projects.filter(p=>p.klien===r.nama).length]]},
+materials:{one:'material',f:[['nama','Nama material','text'],['satuan','Satuan','text'],['stok','Stok saat ini','number'],['min','Batas minimum','number'],['harga','Harga per satuan (Rp)','number']],
+ c:[['Material',r=>`<b>${esc(r.nama)}</b>`],['Stok',r=>`<span class="${r.stok<=r.min?'low':''}">${fm(r.stok)} ${esc(r.satuan)}</span>${r.stok<=r.min?'<small class="low">Di bawah minimum</small>':''}`],['Minimum',r=>fm(r.min)+' '+esc(r.satuan)],['Harga',r=>'Rp '+fm(r.harga)],['Nilai stok',r=>'Rp '+fm(r.stok*r.harga)]]},
+reports:{one:'laporan',f:[['tanggal','Tanggal','date'],['proyek','Proyek','select',()=>D.projects.length?D.projects.map(p=>p.nama):['-']],['pekerjaan','Uraian pekerjaan','text'],['volume','Volume hari ini (m²)','number'],['pekerja','Jumlah pekerja','number'],['cuaca','Cuaca','select',['Cerah','Berawan','Hujan ringan','Hujan deras']],['kendala','Kendala','text']],
+ c:[['Tanggal',r=>fd(r.tanggal)],['Proyek',r=>`<b>${esc(r.proyek)}</b><small>${esc(r.pekerjaan)}</small>`],['Volume',r=>fm(r.volume)+' m²'],['Pekerja',r=>fm(r.pekerja)],['Cuaca',r=>esc(r.cuaca)],['Kendala',r=>esc(r.kendala)||'-']]},
+rab:{one:'item RAB',f:[['proyek','Proyek','select',()=>D.projects.length?D.projects.map(p=>p.nama):['-']],['uraian','Uraian pekerjaan','text'],['satuan','Satuan','text'],['volume','Volume','number'],['harga','Harga satuan (Rp)','number']],
+ c:[['Uraian',r=>`<b>${esc(r.uraian)}</b><small>${esc(r.proyek)}</small>`],['Volume',r=>fm(r.volume)+' '+esc(r.satuan)],['Harga satuan',r=>'Rp '+fm(r.harga)],['Jumlah',r=>'Rp '+fm(r.volume*r.harga)]]},
+coef:{one:'koefisien',f:[['jenis','Jenis pekerjaan','select',JN],['material','Material','select',()=>D.materials.length?D.materials.map(m=>m.nama):['-']],['koef','Pemakaian per m²','number']],
+ c:[['Jenis pekerjaan',r=>esc(r.jenis)],['Material',r=>esc(r.material)],['Pemakaian per m²',r=>fm(r.koef)]]}
+};
+const NAV=[['dashboard','Ringkasan'],['projects','Proyek'],['clients','Klien'],['materials','Material'],['reports','Laporan harian'],['rab','RAB'],['calc','Kebutuhan material']];
+let st={v:'dashboard',q:'',f:''};
+
+function dash(){
+ const run=D.projects.filter(p=>p.status==='Berjalan');
+ const nilai=run.reduce((a,p)=>a+p.nilai,0);
+ const done=D.projects.reduce((a,p)=>a+p.volume*p.progres/100,0);
+ const low=D.materials.filter(m=>m.stok<=m.min);
+ return `<h1>Ringkasan</h1><p class="sub">Kondisi pekerjaan marka jalan hari ini.</p>
+ <div class="stats">
+ <div class="stat"><b>${run.length}</b><span>Proyek berjalan</span></div>
+ <div class="stat"><b>${fm(Math.round(nilai/1e6))} jt</b><span>Nilai kontrak berjalan (Rp)</span></div>
+ <div class="stat"><b>${fm(Math.round(done))}</b><span>m² marka terpasang</span></div>
+ <div class="stat"><b>${low.length}</b><span>Material di bawah minimum</span></div></div>
+ <div class="cols"><section><h2>Proyek berjalan</h2>${run.map(p=>`<div class="row"><div class="top"><span><b>${esc(p.nama)}</b><small>${esc(p.klien)} · target ${fd(p.selesai)}</small></span><b>${p.progres}%</b></div>${bar(p.progres)}</div>`).join('')||'<p class="empty">Tidak ada proyek berjalan. Ubah status proyek menjadi Berjalan.</p>'}</section>
+ <section><h2>Perlu dipesan</h2>${low.map(m=>`<div class="row"><div class="top"><b>${esc(m.nama)}</b><span class="low">${fm(m.stok)} ${esc(m.satuan)}</span></div><small style="color:var(--mut)">Minimum ${fm(m.min)} ${esc(m.satuan)}</small></div>`).join('')||'<p class="empty">Semua stok material aman.</p>'}</section></div>`;
+}
+function table(k,emb,pre){
+ const s=S[k],q=st.q.toLowerCase(),cols=s.c.filter(c=>!(ROLE==='lapangan'&&c[0]==='Nilai'));
+ let rows=D[k].filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q));
+ if(k==='projects'&&st.f)rows=rows.filter(r=>r.status===st.f);
+ if(k==='reports')rows.sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)));
+ const title={projects:'Proyek',clients:'Klien',materials:'Material',reports:'Laporan harian',rab:'RAB'}[k];
+ return (emb?'':`<h1>${title}</h1><p class="sub">Pilih baris untuk mengubah atau menghapus data.</p>`)+(pre||'')+`
+ <div class="tools"><input id="q" type="search" placeholder="Cari ${s.one}" value="${esc(st.q)}" aria-label="Cari">
+ ${k==='projects'?`<select id="flt" aria-label="Filter status"><option value="">Semua status</option>${ST.map(x=>`<option ${st.f===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
+ <button class="btn ghost" data-act="copy">Salin ke Excel</button>${canWrite(k)?`<button class="btn" data-act="new">Tambah ${s.one}</button>`:''}</div>
+ <div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
+ ${rows.map(r=>`<tr data-act="edit" data-id="${r.id}">${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="empty">Belum ada data. Pilih Tambah ${s.one} untuk memulai.</td></tr>`}
+ </tbody></table></div>`;
+}
+function render(){
+ $('#nav').innerHTML=!USER?'':NAV.filter(n=>canSee(n[0])).map(n=>`<button data-nav="${n[0]}" ${st.v===n[0]?'aria-current="page"':''}>${n[1]}</button>`).join('');
+ if(!USER||!ROLE){$('#app').innerHTML=(NOTE?'<div class="info">'+esc(NOTE)+'</div>':'')+(USER?'':loginView());return}
+ $('#app').innerHTML=banner()+(st.v==='dashboard'?dash():st.v==='calc'?calcView():st.v==='rab'?table('rab',false,rabSum()):table(st.v));
+}
+let cur=null,delArmed=false;
+function openCopy(k){
+ cur={k,id:null};const s=S[k];
+ const hd=s.f.map(f=>f[1]).join('\t');
+ const body=D[k].map(r=>s.f.map(f=>String(r[f[0]]==null?'':r[f[0]]).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+ $('#form').innerHTML='<h2>Salin ke Excel</h2><label class="full">Pilih semua, salin, lalu tempel di Excel atau Google Sheets<textarea id="tsv" rows="10" readonly style="width:100%;font:13px monospace;background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:4px;padding:8px"></textarea></label><div class="acts"><button type="button" class="btn ghost" data-act="cancel">Tutup</button><button type="button" class="btn" data-act="selall">Pilih semua</button></div>';
+ $('#tsv').value=hd+'\n'+body;$('#dlg').showModal();
+}
+function openForm(k,id){
+ cur={k,id};delArmed=false;
+ const s=S[k],r=id?D[k].find(x=>x.id===id):{status:'Rencana',progres:0,satuan:'kg',tanggal:new Date().toISOString().slice(0,10),cuaca:'Cerah'};
+ $('#form').innerHTML=`<h2>${id?'Ubah':'Tambah'} ${s.one}</h2>`+s.f.map((f,i)=>{
+  const v=r[f[0]];
+  let inp;
+  if(f[2]==='select'){const o=typeof f[3]==='function'?f[3]():f[3];inp=`<select name="${f[0]}">${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`}
+  else inp=`<input name="${f[0]}" type="${f[2]}" value="${esc(v)}" ${f[2]==='number'?'min="0" step="any"':''} ${i===0?'required':''}>`;
+  return `<label class="${i===0?'full':''}">${f[1]}${inp}</label>`}).join('')+
+ `<div class="acts">${id?'<button type="button" class="btn danger sp" data-act="del">Hapus</button>':''}<button type="button" class="btn ghost" data-act="cancel">Batal</button><button class="btn" type="submit">Simpan</button></div>`;
+ $('#dlg').showModal();
+}
+$('#form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const fdt=new FormData(e.target),o={};
+ S[cur.k].f.forEach(f=>{let v=fdt.get(f[0]);if(f[2]==='number'){v=+v||0;if(f[0]==='progres')v=Math.min(100,v)}o[f[0]]=v});
+ if(cur.id){const rr=D[cur.k].find(r=>r.id===cur.id);Object.assign(rr,o);put(cur.k,rr)}
+ else{const nr=Object.assign({id:uid()},o);D[cur.k].push(nr);put(cur.k,nr);
+  }
+ save();$('#dlg').close();render();
+});
+document.addEventListener('click',e=>{
+ const n=e.target.closest('[data-nav]');
+ if(n){st={v:n.dataset.nav,q:'',f:''};render();return}
+ const a=e.target.closest('[data-act]');
+ if(!a)return;
+ const act=a.dataset.act;
+ if((act==='new'||act==='edit')&&!canWrite(st.v))return;
+ if(act==='new')openForm(st.v);
+ else if(act==='edit')openForm(st.v,a.dataset.id);
+ else if(act==='cancel')$('#dlg').close();
+ else if(act==='copy')openCopy(st.v);
+ else if(act==='out')sb.auth.signOut();
+ else if(act==='selall'){const t=$('#tsv');t.focus();t.select()}
+ else if(act==='del'){
+  if(!delArmed){delArmed=true;a.textContent='Klik lagi untuk menghapus';return}
+  rm(cur.k,cur.id);$('#dlg').close();render();
+ }
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='q'){st.q=e.target.value;render();const el=$('#q');el.focus();el.setSelectionRange(el.value.length,el.value.length)}
+});
+document.addEventListener('change',e=>{if(e.target.id==='flt'){st.f=e.target.value;render()}});
+render();
+boot();
+</script>
+</body>
+</html>
